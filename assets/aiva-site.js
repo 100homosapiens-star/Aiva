@@ -1,0 +1,8 @@
+(()=>{'use strict';
+const endpoint='/.netlify/functions/telegram-submit';
+async function sendTelegram(payload){const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.error||'Could not submit right now. Please try WhatsApp.');return j}
+window.AIVA={sendTelegram};
+document.querySelectorAll('[data-aiva-enquiry]').forEach(form=>{form.addEventListener('submit',async e=>{e.preventDefault();const btn=form.querySelector('button[type="submit"]'),status=form.querySelector('.sp-status');const payload=Object.fromEntries(new FormData(form).entries());payload.formType='Service enquiry';payload.page=location.pathname;btn.disabled=true;const old=btn.textContent;btn.textContent='SENDING…';if(status)status.textContent='Sending your enquiry securely…';try{await sendTelegram(payload);if(status)status.textContent='Enquiry sent to AIVA Studios. We’ll get back to you soon.';form.reset();btn.textContent='SENT ✓'}catch(err){if(status)status.textContent=err.message;btn.textContent=old}finally{btn.disabled=false}})});
+})();
+// Service-wise filtering on the full portfolio archive
+const archiveBar=document.querySelector('.archive-filterbar');if(archiveBar){archiveBar.addEventListener('click',e=>{const b=e.target.closest('button[data-filter]');if(!b)return;archiveBar.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));const key=b.dataset.filter;document.querySelectorAll('.archive-card[data-category]').forEach(card=>{card.hidden=key!=='all'&&card.dataset.category!==key})})}
