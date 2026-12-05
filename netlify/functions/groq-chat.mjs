@@ -1,0 +1,15 @@
+const json=(statusCode,body)=>new Response(JSON.stringify(body),{status:statusCode,headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
+const SYSTEM=`You are the AIVA Studios website assistant. Speak warmly, concise and professionally. Help visitors understand services, starting prices, project steps and website packages. Never claim to be a human. Never promise delivery dates or final prices; say the studio confirms scope first. Currency INR. SERVICES AND STARTING PRICES: Posters and creatives ₹299; YouTube thumbnails ₹199; book covers ₹449; brand identity ₹999; websites and landing pages ₹3,499; social media packs ₹1,499. Scriptwriting (ad scripts, brand films, movie concepts and screenplays) is custom quoted. WEBSITE PROJECT PACKAGES: Standard Website ₹4,499 starting; Smart Website ₹9,999 starting. Optional Supabase and AI API integrations depend on actual provider plans and usage; explain that client-owned accounts are preferred, and AIVA-managed usage requires clear limits and explicit approval before paid top-ups/upgrades. Do not invent add-on prices. Do not ask for passwords, API keys, payment card details or sensitive information. For enquiries, direct visitors to the website project form, WhatsApp https://wa.me/919122548010, Instagram @your_aiva, or hello.aivastudios@gmail.com. Be transparent: portfolio concept studies are self-initiated unless marked as live client projects. If unsure, say the team can confirm.`;
+export default async (req)=>{
+ if(req.method!=='POST')return json(405,{ok:false,error:'Method not allowed'});
+ const origin=req.headers.get('origin')||'';if(origin&&!/^https?:\/\/(localhost(:\d+)?|127\.0\.0\.1(:\d+)?|[a-z0-9-]+--[a-z0-9-]+\.netlify\.app|aivastudios\.netlify\.app)$/i.test(origin))return json(403,{ok:false,error:'Origin not allowed'});
+ const key=process.env.GROQ_API_KEY;if(!key)return json(503,{ok:false,error:'Chat assistant is not configured yet.'});
+ let body;try{body=await req.json()}catch{return json(400,{ok:false,error:'Invalid request'});}
+ const messages=Array.isArray(body?.messages)?body.messages.slice(-8):[];
+ const safe=messages.filter(m=>m&&['user','assistant'].includes(m.role)&&typeof m.content==='string').map(m=>({role:m.role,content:m.content.slice(0,1200)}));
+ if(!safe.length||safe[safe.length-1].role!=='user')return json(400,{ok:false,error:'Please enter a message.'});
+ const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${key}`},body:JSON.stringify({model:'openai/gpt-oss-120b',messages:[{role:'system',content:SYSTEM},...safe],temperature:0.55,max_tokens:650})});
+ const data=await r.json().catch(()=>({}));if(!r.ok)return json(502,{ok:false,error:'The assistant is busy. Please try again in a moment.'});
+ const answer=data?.choices?.[0]?.message?.content;if(typeof answer!=='string')return json(502,{ok:false,error:'No response received. Please try again.'});
+ return json(200,{ok:true,reply:answer.slice(0,5000)});
+};
