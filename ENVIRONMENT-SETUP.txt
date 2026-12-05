@@ -1,0 +1,31 @@
+AIVA STUDIOS — FINAL CORRECTED BUILD
+
+DEPLOY
+1. Extract this ZIP.
+2. Upload the CONTENTS of the extracted folder to Netlify (not the ZIP file itself).
+3. Keep index.html at the publish root. Do not separate assets/ or netlify/.
+4. Netlify reads netlify.toml and deploys functions from netlify/functions/. GitHub is optional; drag-and-drop folder deploy works for this static site + Netlify Functions when the functions folder is included.
+
+NETLIFY ENVIRONMENT VARIABLES (use fresh rotated secrets only)
+- TELEGRAM_BOT_TOKEN = newly generated BotFather token
+- TELEGRAM_CHAT_ID = private destination chat ID
+- GROQ_API_KEY = newly generated Groq key
+Never put secrets in HTML, assets, public .env files, or Git.
+
+WHAT IS INCLUDED
+- Homepage with service links, campaign layout, readable custom quote card and AIVA Idea Portal chatbot UI.
+- Website project planner with Standard ₹4,499 and Smart ₹9,999 package selection.
+- Seven service pages with service-specific selected-work sections and enquiry forms.
+- All Works archive.
+- Netlify Functions: telegram-submit and groq-chat.
+- assets/images, shared CSS and shared form/chat scripts.
+
+IMPORTANT TESTS AFTER DEPLOY
+- Open project-studio.html directly: both package cards should appear; select each package and confirm live total.
+- Test next/back navigation and ensure scroll aligns to the form panel.
+- Submit a test service enquiry; verify Telegram message.
+- Open AIVA Idea Portal; ask about prices and website plans; verify Groq reply.
+- Test mobile campaign section: first card landscape, next two portrait cards side by side.
+- Check all links and images.
+
+Security: revoke any previously pasted Telegram bot token and Groq API key. Configure new credentials only in Netlify environment variables.
